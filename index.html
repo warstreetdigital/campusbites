@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Bites</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#fcfcfc;
+  padding-bottom:180px;
+}
+
+/* Hero Section */
+.hero {
+  position: relative;
+  height: 80vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:#fff;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.hero::before {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(0,0,0,0.35);
+  z-index:1;
+}
+
+.hero img.cover {
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  transition: transform 8s ease;
+  z-index:0;
+}
+
+.hero:hover img.cover,
+.hero.touch-active img.cover {
+  transform: scale(1.05);
+}
+
+.hero h1 {
+  position:relative;
+  font-family:'Montserrat',sans-serif;
+  font-size:3rem;
+  margin:0;
+  z-index:2;
+  text-shadow:2px 2px 6px rgba(0,0,0,0.5);
+}
+
+.hero p {
+  position:relative;
+  font-size:1.2rem;
+  margin:10px 0;
+  z-index:2;
+  text-shadow:1px 1px 4px rgba(0,0,0,0.5);
+}
+
+.deadline-note {
+  position:relative;
+  font-size:1rem;
+  color:#f45d22;
+  margin-top:8px;
+  font-weight:600;
+  z-index:2;
+}
+
+.cta-button {
+  position:relative;
+  margin-top:20px;
+  padding:15px 30px;
+  font-size:1.2rem;
+  background:#f45d22;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:700;
+  z-index:2;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.cta-button:hover {
+  transform: scale(1.05);
+  background:#e03e00;
+}
+
+/* Section Styles */
+.section { padding:20px; margin-bottom:40px; }
+.section-header { font-weight:700; margin-bottom:10px; font-size:1.2rem; color:#333; }
+.section-note { font-size:0.85rem; color:#f45d22; margin-bottom:10px; font-weight:600; }
+
+/* Meal Grid */
+.meal-grid {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+}
+
+/* Meal Card */
+.meal-card {
+  width:140px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  text-align:center;
+  padding:10px;
+  cursor:pointer;
+  position:relative;
+  transition: transform 0.2s;
+}
+.meal-card:hover { transform:scale(1.03); }
+.meal-card img { width:120px; height:120px; object-fit:cover; border-radius:8px; }
+.meal-card .name { margin-top:5px; font-weight:600; font-size:0.85rem; }
+.meal-card .price { font-size:0.75rem; color:#555; }
+.meal-card .qty { font-size:0.75rem; color:#f45d22; font-weight:600; margin-top:2px; }
+
+/* Modal */
+#modal {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,0.7);
+  justify-content:center; align-items:center;
+  z-index:200;
+}
+#modal-content {
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  max-width:90%;
+  max-height:90%;
+  text-align:center;
+  position:relative;
+}
+#modal img { max-width:100%; max-height:300px; object-fit:cover; border-radius:8px; }
+#modal .name { font-weight:700; margin-top:10px; font-size:1.1rem; }
+#modal .price { margin-top:5px; color:#f45d22; font-weight:600; }
+#modal button { margin-top:10px; background:#f45d22; color:#fff; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; font-weight:700; }
+#modal .close { position:absolute; top:10px; right:15px; font-size:1.2rem; font-weight:bold; cursor:pointer; }
+
+/* Cart */
+#cart {
+  position:fixed;
+  bottom:60px;
+  right:10px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.2);
+  width:260px;
+  max-height:300px;
+  overflow-y:auto;
+  padding:10px;
+  z-index:100;
+}
+#cart h3 { margin:0 0 10px 0; font-size:1rem; color:#f45d22; text-align:center; }
+.cart-item { display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:2px 0; }
+.cart-item .remove { color:#f45d22; font-weight:bold; cursor:pointer; margin-left:10px; }
+
+/* Checkout Button */
+#checkout {
+  position:fixed;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:90%;
+  max-width:350px;
+  background:#f45d22;
+  color:#fff;
+  font-weight:700;
+  border:none;
+  border-radius:12px;
+  padding:15px;
+  font-size:1rem;
+  cursor:pointer;
+  z-index:101;
+}
+#checkout:hover { background:#e03e00; }
+
+/* Responsive */
+@media(min-width:600px){
+  .meal-card { width:160px; }
+  #cart { width:300px; }
+  .hero h1 { font-size:4rem; }
+  .hero p { font-size:1.5rem; }
+  .cta-button { font-size:1.4rem; padding:18px 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <img class="cover" src="cover.jpg" alt="Campus Bites">
+  <h1>Campus Bites</h1>
+  <p>Order your lunch & dinner in seconds!</p>
+  <div class="deadline-note">⚠️ Orders must be booked before 12:00 PM for Lunch, 6:00 PM for Dinner.</div>
+  <button class="cta-button" onclick="scrollToMeals()">Start Ordering</button>
+</div>
+
+<!-- Basic Meals -->
+<div class="section" id="basic-meals-section">
+  <div class="section-header">Basic Meals</div>
+  <div class="section-note">⚠️ Orders must be booked before 12:00 PM for Lunch, 6:00 PM for Dinner.</div>
+  <div class="meal-grid" id="basic-meals"></div>
+</div>
+
+<!-- Platters -->
+<div class="section" id="platters-section">
+  <div class="section-header">Platters</div>
+  <div class="section-note">⚠️ Orders must be booked before 12:00 PM for Lunch, 6:00 PM for Dinner.</div>
+  <div class="meal-grid" id="platters"></div>
+</div>
+
+<!-- Add-ons -->
+<div class="section" id="addons-section">
+  <div class="section-header">Add-ons</div>
+  <div class="section-note">⚠️ Orders must be booked before 12:00 PM for Lunch, 6:00 PM for Dinner.</div>
+  <div class="meal-grid" id="addons"></div>
+</div>
+
+<!-- Cart -->
+<div id="cart">
+  <h3>Cart</h3>
+  <div id="cart-items"></div>
+  <div style="text-align:center; margin-top:8px;">Total: $<span id="total-price">0</span></div>
+</div>
+
+<!-- Checkout -->
+<button id="checkout">Checkout via WhatsApp</button>
+
+<!-- Modal -->
+<div id="modal">
+  <div id="modal-content">
+    <span class="close">&times;</span>
+    <img id="modal-img" src="" alt="">
+    <div class="name" id="modal-name"></div>
+    <div class="price" id="modal-price"></div>
+    <button id="modal-add">Add to Cart</button>
+  </div>
+</div>
+
+<script>
+// Touch devices: hero zoom
+const hero = document.querySelector('.hero');
+hero.addEventListener('touchstart', () => hero.classList.add('touch-active'));
+hero.addEventListener('touchend', () => setTimeout(()=>hero.classList.remove('touch-active'),500));
+
+// Scroll to meals
+function scrollToMeals() { document.getElementById('basic-meals-section').scrollIntoView({behavior:'smooth'}); }
+
+// Data
+const maxQuantity = 5;
+const basicMeals = [
+  {name:'Sadza & Chicken', price:4, img:'sadza-chicken.jpg'},
+  {name:'Sadza & Beef', price:4, img:'sadza-beef.jpg'},
+  {name:'Sadza & Pork', price:4, img:'sadza-pork.jpg'},
+  {name:'Rice & Chicken', price:4, img:'rice-chicken.jpg'},
+  {name:'Rice & Beef', price:4, img:'rice-beef.jpg'},
+  {name:'Rice & Pork', price:4, img:'rice-pork.jpg'},
+  {name:'Spaghetti & Chicken', price:4, img:'spaghetti-chicken.jpg'},
+  {name:'Spaghetti & Beef', price:4, img:'spaghetti-beef.jpg'},
+  {name:'Spaghetti & Pork', price:4, img:'spaghetti-pork.jpg'}
+];
+const platters = [
+  {name:'Chips & Chicken Platter', price:6, img:'chips-chicken-platter.jpg'},
+  {name:'Chips & Burger Platter', price:6, img:'chips-burger-platter.jpg'},
+  {name:'Pork & Chips Platter', price:6, img:'pork-chips-platter.jpg'},
+  {name:'Sadza & Chicken Combo', price:6, img:'sadza-chicken-combo.jpg'},
+  {name:'Rice & Beef Combo', price:6, img:'rice-beef-combo.jpg'},
+  {name:'Spaghetti & Pork Combo', price:6, img:'spaghetti-pork-combo.jpg'}
+];
+const addons = [
+  {name:'Plain Chips', price:1.5, img:'plain-chips.jpg'},
+  {name:'Soft Drink', price:1, img:'soft-drink.jpg'},
+  {name:'Juice', price:1.2, img:'juice.jpg'},
+  {name:'Mineral Water', price:1, img:'mineral-water.jpg'},
+  {name:'Salad', price:2, img:'salad.jpg'}
+];
+
+// Cart
+let cart = {};
+let selectedMeal = null;
+
+function createMealCard(meal){
+  const card = document.createElement('div');
+  card.className='meal-card';
+  card.innerHTML=`<img src="${meal.img}" alt="${meal.name}"><div class="name">${meal.name}</div><div class="price">$${meal.price}</div><div class="qty"></div>`;
+  card.addEventListener('click',()=>{
+    selectedMeal = meal;
+    document.getElementById('modal-img').src=meal.img;
+    document.getElementById('modal-name').innerText=meal.name;
+    document.getElementById('modal-price').innerText=`$${meal.price}`;
+    document.getElementById('modal').style.display='flex';
+  });
+  return card;
+}
+
+function updateCart(){
+  const cartItems=document.getElementById('cart-items');
+  cartItems.innerHTML='';
+  let total=0;
+  for(const [name,item] of Object.entries(cart)){
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`${name} x${item.quantity} <span class="remove">X</span>`;
+    div.querySelector('.remove').addEventListener('click',()=>{delete cart[name]; updateCart();});
+    cartItems.appendChild(div);
+    total+=item.price*item.quantity;
+  }
+  document.getElementById('total-price').innerText=total.toFixed(2);
+}
+
+// Populate
+basicMeals.forEach(meal=>document.getElementById('basic-meals').appendChild(createMealCard(meal)));
+platters.forEach(meal=>document.getElementById('platters').appendChild(createMealCard(meal)));
+addons.forEach(meal=>document.getElementById('addons').appendChild(createMealCard(meal)));
+
+// Modal events
+document.getElementById('modal-add').addEventListener('click',()=>{
+  if(selectedMeal){
+    if(cart[selectedMeal.name]){
+      if(cart[selectedMeal.name].quantity<maxQuantity){ cart[selectedMeal.name].quantity+=1; } else { alert(`Maximum ${maxQuantity} per item`); return; }
+    } else { cart[selectedMeal.name]={price:selectedMeal.price, quantity:1}; }
+    updateCart();
+    document.getElementById('modal').style.display='none';
+  }
+});
+document.querySelector('#modal .close').addEventListener('click',()=>{document.getElementById('modal').style.display='none';});
+
+// Checkout
+document.getElementById('checkout').addEventListener('click',()=>{
+  if(Object.keys(cart).length===0){ alert('Cart is empty!'); return; }
+  let message='Hi Shopystreet Campus! I want to order:\n\n';
+  let total=0;
+  for(const [name,item] of Object.entries(cart)){
+    message+=`${item.quantity}x ${name}\n`;
+    total+=item.price*item.quantity;
+  }
+  message+=`\nTotal: $${total.toFixed(2)}\nLocation / Hostel: \nBooking Time: `;
+  const whatsappUrl=`https://wa.me/263779068932?text=${encodeURIComponent(message)}`;
+  window.open(whatsappUrl,'_blank');
+});
+</script>
+
+</body>
+</html>
